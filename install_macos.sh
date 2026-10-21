@@ -36,6 +36,7 @@ declare -a MACOS_SKIP_MODULES=(
     "appimaged"
     "docker"
     "slack"
+    "onedrive"
     "powershell"
 )
 

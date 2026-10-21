@@ -265,6 +265,20 @@ header "Module slack"
 check_dpkg slack-desktop "paquet slack-desktop"
 check_cmd slack
 
+# --- 12b. onedrive (OBS repository, not the Ubuntu universe package) -------
+
+header "Module onedrive"
+check_dpkg onedrive
+check_file /etc/apt/sources.list.d/onedrive.list "Dépôt OBS onedrive"
+check_cmd onedrive
+if [ -f "$HOME/.config/onedrive/refresh_token" ]; then
+    pass "Client OneDrive authentifié"
+    systemctl --user is-active --quiet onedrive && pass "Service utilisateur onedrive actif" \
+        || warn "Service utilisateur onedrive inactif — 'systemctl --user enable --now onedrive'"
+else
+    warn "Client OneDrive non authentifié — lancer 'onedrive' (étape manuelle)"
+fi
+
 # --- 13. docker ------------------------------------------------------------
 
 header "Module docker"

@@ -186,11 +186,12 @@ On Ubuntu, this will install all modules in the following predefined order:
 9. **kubectl** - Kubernetes CLI tools
 10. **github-cli** - GitHub command-line interface
 11. **slack** - Slack desktop application
-12. **docker** - Docker configuration
-13. **nvm** - Node Version Manager
-14. **gitlab-cli** - GitLab command-line interface
-15. **infra-tools-kit** - Infra team diagnostic commands (`diag-network-report`, `diag-log-report`, `update-dotfiles`)
-16. **defguard** - Defguard VPN desktop client; asks for a reboot at the end when the `defguard` group is not active yet (no prompt during `--all`)
+12. **onedrive** - OneDrive client for Linux (abraunegg), from the OBS repository
+13. **docker** - Docker configuration
+14. **nvm** - Node Version Manager
+15. **gitlab-cli** - GitLab command-line interface
+16. **infra-tools-kit** - Infra team diagnostic commands (`diag-network-report`, `diag-log-report`, `update-dotfiles`)
+17. **defguard** - Defguard VPN desktop client; asks for a reboot at the end when the `defguard` group is not active yet (no prompt during `--all`)
 
 On MacOS, this will install Homebrew packages from `Brewfile` and then install these shared modules:
 1. **zsh** - Enhanced shell configuration
@@ -204,7 +205,7 @@ On MacOS, this will install Homebrew packages from `Brewfile` and then install t
 9. **nvm** - Node Version Manager
 10. **defguard** - Defguard VPN desktop client (notarized DMG from GitHub, left alone when installed from the App Store)
 
-The MacOS installer intentionally skips Linux-specific modules: `apt-packages`, `snap-config`, `flatpak-config`, `appimaged`, `docker`, `slack`, and `powershell`.
+The MacOS installer intentionally skips Linux-specific modules: `apt-packages`, `snap-config`, `flatpak-config`, `appimaged`, `docker`, `slack`, `onedrive`, and `powershell`.
 
 Three modules are not part of `--all` on either OS and are installed by hand from their directory (`cd <module> && ./install.sh`): `appimaged` (AppImage integration daemon), `powershell` (PowerShell Core with the Exchange Online and Teams modules) and `linux-config` (`upgrade_wifi.sh`, WiFi driver fixes for MediaTek and Intel chipsets).
 
@@ -268,6 +269,7 @@ This project includes the following configuration modules:
 - **Flatpak** - Flatpak package management and Teams for Linux
 - **APT Packages** - System package management with WireGuard VPN
 - **Slack** - Slack desktop application
+- **OneDrive** - OneDrive client for Linux (abraunegg)
 - **Docker** - Docker Engine and Docker Compose installation
 - **NVM** - Node Version Manager for Node.js
 - **GitLab CLI** - GitLab command-line interface
@@ -819,6 +821,16 @@ After installation:
 3. Configure notifications and preferences
 
 Note: This module requires root privileges to run.
+
+### OneDrive Configuration
+
+Installs the [OneDrive client for Linux](https://github.com/abraunegg/onedrive) from the openSUSE Build Service repository (the Ubuntu universe package is outdated and unsupported upstream). An existing distribution package is replaced; `~/.config/onedrive` and `~/OneDrive` are kept. See `onedrive/README.md`.
+
+```bash
+cd onedrive && ./install.sh
+```
+
+After installation: `onedrive` to authenticate, then `systemctl --user enable --now onedrive`.
 
 ### GitLab CLI Configuration
 

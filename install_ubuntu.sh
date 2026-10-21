@@ -130,11 +130,12 @@ show_help() {
     echo -e "  ${BLUE}9.${BASE}  kubectl"
     echo -e "  ${BLUE}10.${BASE} github-cli"
     echo -e "  ${BLUE}11.${BASE} slack"
-    echo -e "  ${BLUE}12.${BASE} docker"
-    echo -e "  ${BLUE}13.${BASE} nvm"
-    echo -e "  ${BLUE}14.${BASE} gitlab-cli"
-    echo -e "  ${BLUE}15.${BASE} infra-tools-kit"
-    echo -e "  ${BLUE}16.${BASE} defguard"
+    echo -e "  ${BLUE}12.${BASE} onedrive"
+    echo -e "  ${BLUE}13.${BASE} docker"
+    echo -e "  ${BLUE}14.${BASE} nvm"
+    echo -e "  ${BLUE}15.${BASE} gitlab-cli"
+    echo -e "  ${BLUE}16.${BASE} infra-tools-kit"
+    echo -e "  ${BLUE}17.${BASE} defguard"
     exit 0
 }
 
@@ -190,6 +191,7 @@ install_all_modules() {
         "kubectl"
         "github-cli"
         "slack"
+        "onedrive"
         "docker"
         "nvm"
         "gitlab-cli"

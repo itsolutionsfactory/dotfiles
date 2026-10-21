@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **OneDrive module** (`onedrive/`, 12th in the Ubuntu `--all` order, after `slack`; Linux only,
+  skipped on MacOS). Installs the abraunegg OneDrive client from the openSUSE Build Service
+  repository (`xUbuntu_24.04` / `xUbuntu_26.04`), since upstream does not support the Ubuntu
+  universe package. Replaces an existing distribution package and its errant systemd user
+  symlink, keeps `~/.config/onedrive` and `~/OneDrive`. Authentication and
+  `systemctl --user enable --now onedrive` stay manual; `scripts/verify-install.sh` reports them.
 - **`fix-vpn` command** (`infra-tools-kit/fix-vpn.sh`): makes the `itsf` WireGuard connection always
   on for a laptop that needs the VPN while at the office, where the dispatcher skips it on
   `ITSF-Wifi` but some MT services only accept the VPN exit IP. Removes the dispatcher, adds
