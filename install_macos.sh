@@ -26,12 +26,15 @@ declare -a MACOS_MODULE_ORDER=(
     "github-cli"
     "gitlab-cli"
     "nvm"
+    "claude-code"
     "defguard"
 )
 
 declare -a MACOS_SKIP_MODULES=(
     "apt-packages"
-    "snap-config"
+    "vendor-apt"
+    "deb-packages"
+    "jetbrains-toolbox"
     "flatpak-config"
     "appimaged"
     "docker"

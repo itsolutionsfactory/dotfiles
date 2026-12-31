@@ -130,6 +130,8 @@ print_header "Testing $MODULE_NAME configuration"
 test_package_installed "wireguard"
 test_package_installed "net-tools"
 test_package_installed "git-flow"
+test_package_installed "htop"
+test_package_installed "btop"
 
 # Test command availability
 test_command_available "wg"
@@ -138,6 +140,8 @@ test_command_available "netstat"
 test_command_available "ifconfig"
 test_command_available "route"
 test_command_available "git-flow"
+test_command_available "htop"
+test_command_available "btop"
 
 # Test functionality
 test_wireguard_functionality

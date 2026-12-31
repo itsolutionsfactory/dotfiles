@@ -81,7 +81,8 @@ Légende : ✅ compatible (prouvé par analyse) · 🔧 corrigé · ⚠️ condi
 | Hack Nerd Font | release GitHub `v3.1.1` (figée) | ✅ URL amont figée | `fc-list` (⚠️ non bloquant) |
 | `.zshrc` + shell par défaut | `stow` + `chsh` | ✅ — | Symlink + `getent passwd` |
 | hyfetch | apt | ✅ Successeur maintenu de neofetch, présent en 26.04 | `command -v` + symlinks `.config` |
-| snapd + 12 snaps + glpi-agent | Snap Store | ✅ Snaps **découplés** de la version Ubuntu (canaux du Store) | Service `snapd.socket` + `snap list` (best-effort) |
+| Brave, Signal, Spotify, Freelens, Claude Desktop, Teleport (remplacent les snaps depuis 2026-12) | dépôts apt des éditeurs | ✅ Installés dans un conteneur 26.04 | `dpkg` |
+| Zoom, Bruno, glpi-agent (remplacent les snaps depuis 2026-12) | `.deb` officiels, « latest » | ✅ Installés dans un conteneur 26.04 (service GLPI non testé) | `dpkg` + configuration GLPI |
 | flatpak + Flathub + Teams for Linux | apt + Flathub | ✅ Apps Flatpak indépendantes de l'OS | `flatpak` + remote `flathub` + `flatpak info` |
 | neovim, ripgrep, fd-find | apt | ✅ Standards | `command -v` (`nvim`/`rg`/`fdfind`) |
 | config Neovim (lazy.nvim) | `stow` (plugins au 1er lancement) | ✅ Plugins amont (GitHub) | Symlink `init.lua` (plugins = 1er `nvim`, manuel) |
@@ -92,7 +93,7 @@ Légende : ✅ compatible (prouvé par analyse) · 🔧 corrigé · ⚠️ condi
 | **docker-ce** & co | dépôt apt `download.docker.com`, codename **dynamique** (`resolute`) | ✅ **Confirmé à l'exécution** : dépôt `resolute` peuplé, install réussie sur le poste testé (2026-05-29). Fallback `noble` documenté si jamais vide. | 5 paquets + service + `docker compose` + dépôt — **tous `[✓]`** |
 | `.docker/config.json` | `stow` | ✅ — | Symlink + groupe `docker` |
 | nvm `v0.40.3` + Node LTS | script amont (figé) | ✅ Amont, indépendant de l'OS | `nvm.sh` + `node` (sourcé) + `.npmrc` |
-| glab (GitLab CLI) | **snap** | ✅ Snap Store, découplé de l'OS | `snap list glab` + `command -v` + config |
+| glab (GitLab CLI) | `.deb` de GitLab, « latest » | ✅ Installé dans un conteneur 26.04 | `dpkg` + `command -v` + config |
 
 **Conclusion de la matrice :** le seul point dont la compatibilité n'était pas garantie *à 100 % par construction* était le **dépôt Docker `resolute`** (dépendance amont) — **confirmé fonctionnel à l'exécution** (§6). Tout le reste est prouvé compatible par analyse, et l'intégralité a été confirmée à l'exécution par le script (§6).
 
@@ -139,7 +140,7 @@ Ces points sont **non bloquants** et signalés en avertissement `[!]` par le scr
 - **Police** « Hack Nerd Font » à sélectionner dans le terminal (réglage GUI).
 - **Reconnexion** nécessaire pour : shell `zsh` par défaut (`chsh`) et appartenance au groupe `docker`.
 - **1er lancement de `nvim`** : installation des plugins par lazy.nvim.
-- **Snaps best-effort** : l'installeur tolère un échec ponctuel (`|| print_warning`) ; le script liste précisément ceux qui manquent.
+- **Applications best-effort** : l'échec d'une application ou d'un module n'arrête pas les autres ; la liste des échecs est affichée à la fin.
 
 ---
 

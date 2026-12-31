@@ -54,13 +54,6 @@ check_dpkg() { # <package> [label]
     fi
 }
 
-check_snap() { # <snap-name> [label]
-    local name="$1" label="${2:-snap $1}"
-    if ! have snap; then warn "$label — snap indisponible, non vérifié"; return; fi
-    if snap list "$name" >/dev/null 2>&1; then pass "$label"
-    else fail "$label — non installé"; fi
-}
-
 check_service() { # <unit> [label]
     local unit="$1" label="${2:-service $1}"
     if systemctl is-active --quiet "$unit"; then pass "$label actif"
@@ -195,17 +188,19 @@ check_cmd hyfetch
 check_stow "$HOME/.config/hyfetch.json" "Configuration hyfetch.json"
 check_stow "$HOME/.config/neowofetch/config.conf" "Configuration neowofetch"
 
-# --- 6. snap-config --------------------------------------------------------
+# --- 6. vendor-apt / deb-packages / jetbrains-toolbox / claude-code --------
 
-header "Module snap-config"
-check_service snapd.socket "snapd.socket"
-for s in brave spotify signal-desktop zoom-client htop onlyoffice-desktopeditors \
-         freelens intellij-idea-ultimate datagrip bruno postman xmind glpi-agent; do
-    check_snap "$s"
+header "Modules vendor-apt et deb-packages"
+for p in brave-browser signal-desktop spotify-client freelens claude-desktop teleport-connect zoom bruno glpi-agent; do
+    check_dpkg "$p"
 done
-if have glpi-agent || snap list glpi-agent >/dev/null 2>&1; then
-    info "GLPI agent installé — vérifier la conf serveur: snap get glpi-agent server"
-fi
+check_cmd tsh "Teleport (tsh)"
+check_file /etc/glpi-agent/conf.d/dotfiles.cfg "Configuration serveur GLPI"
+check_service glpi-agent "service glpi-agent"
+
+header "Modules jetbrains-toolbox et claude-code"
+check_file "$HOME/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox" "JetBrains Toolbox"
+check_cmd claude "Claude Code"
 
 # --- 7. flatpak-config -----------------------------------------------------
 
@@ -218,11 +213,14 @@ if have flatpak; then
     else
         fail "Remote Flathub absent"
     fi
-    if flatpak info --system com.github.IsmaelMartinez.teams_for_linux >/dev/null 2>&1; then
-        pass "Teams for Linux (Flatpak) installé"
-    else
-        fail "Teams for Linux (Flatpak) absent"
-    fi
+    for app in com.github.IsmaelMartinez.teams_for_linux com.getpostman.Postman \
+               org.onlyoffice.desktopeditors net.xmind.XMind; do
+        if flatpak info --system "$app" >/dev/null 2>&1; then
+            pass "$app (Flatpak) installé"
+        else
+            fail "$app (Flatpak) absent"
+        fi
+    done
 fi
 
 # --- 8. vim / neovim -------------------------------------------------------
@@ -297,10 +295,10 @@ else
 fi
 check_stow "$HOME/.npmrc" "Configuration .npmrc"
 
-# --- 15. gitlab-cli (glab via snap sur Ubuntu) -----------------------------
+# --- 15. gitlab-cli (paquet .deb de GitLab) -------------------------------
 
 header "Module gitlab-cli"
-check_snap glab "snap glab (GitLab CLI)"
+check_dpkg glab "paquet glab (GitLab CLI)"
 check_cmd glab "GitLab CLI (glab)"
 check_stow "$HOME/.config/glab/config.yml" "Configuration glab"
 
