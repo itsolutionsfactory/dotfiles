@@ -126,6 +126,13 @@ test_file_exists "$CONFIG_DIR/config.yml"
 
 # Test dependencies
 test_dependency "glab"
+if [ "$(uname -s)" = "Linux" ]; then
+    # A leftover snap must not hide a missing package
+    if [ "$(dpkg-query -W -f='${db:Status-Status}' glab 2>/dev/null)" != "installed" ]; then
+        print_error "The glab package is not installed (found: $(command -v glab))"
+        exit 1
+    fi
+fi
 
 # Test glab functionality (if authenticated)
 print_status "Testing GitLab CLI functionality..."

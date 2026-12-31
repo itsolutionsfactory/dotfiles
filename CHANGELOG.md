@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `vendor-apt` module: Brave, Signal, Spotify, Freelens, Claude Desktop and Teleport Connect (`tsh`) from their vendors' APT repositories
+- `deb-packages` module: Zoom, Bruno and the GLPI agent from their latest `.deb`
+- `jetbrains-toolbox` and `claude-code` modules
+- htop and btop in `apt-packages`; Postman, OnlyOffice and XMind in `flatpak-config`
+
+### Changed
+- `gitlab-cli` installs GitLab's `.deb` and `powershell` uses the Microsoft APT repository, instead of snap
+- `hyfetch` installs `neowofetch` explicitly
+- `./install.sh --update` also upgrades the packages installed from `.deb` files
+- On Ubuntu, a failing module or update step no longer stops the others: failures are listed at the end, with exit code 1
+
+### Removed
+- **Snap Configuration Module**: replaced by the modules above. Existing snaps are left installed; the modules print the commands to remove them
+
 ## [1.3.0]
 
 ### Added

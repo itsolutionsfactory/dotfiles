@@ -16,10 +16,6 @@ declare -a REQUIRED_APT_PACKAGES=(
     "libfuse2t64"  # FUSE2 runtime (AppImage); renamed from libfuse2 in the t64 transition. Present on 24.04+; the old "libfuse2" stub is dropped in 26.04.
 )
 
-declare -a REQUIRED_SNAP_PACKAGES=(
-    # Add snap packages here as needed
-)
-
 BASE="\033[0m"
 TEXT="\033[38;2;205;214;244m"
 SUBTEXT="\033[38;2;166;173;200m"
@@ -61,27 +57,27 @@ install_apt() {
     print_success "$package installed successfully"
 }
 
-install_snap() {
-    local package=$1
-    print_info "Installing $package via snap..."
-    sudo snap install "$package"
-    print_success "$package installed successfully"
-}
-
 update_apt_packages() {
+    local result=0
+
     print_header "Updating APT Packages"
-    sudo apt-get update
-    sudo apt-get upgrade -y
-    sudo apt-get full-upgrade -y
-    sudo apt-get autoremove -y
-    sudo apt-get autoclean
+    # One unreachable repository must not block the upgrades from the others
+    sudo apt-get update || result=1
+    sudo apt-get upgrade -y || return 1
+    sudo apt-get full-upgrade -y || return 1
+    sudo apt-get autoremove -y || return 1
+    sudo apt-get autoclean || return 1
+    if [ "$result" -ne 0 ]; then
+        print_warning "Some repositories could not be refreshed"
+        return 1
+    fi
     print_success "APT packages updated"
 }
 
 update_snap_packages() {
     print_header "Updating Snap Packages"
     if command_exists snap; then
-        sudo snap refresh
+        sudo snap refresh || return 1
         print_success "Snap packages refreshed"
     else
         print_warning "snap is not installed, skipping Snap updates"
@@ -95,15 +91,29 @@ update_flatpak_packages() {
         return 0
     fi
 
-    sudo flatpak update --system -y
+    sudo flatpak update --system -y || return 1
     print_success "Flatpak packages updated"
 }
 
+# Zoom, Bruno, the GLPI agent and glab have no APT repository
+update_deb_packages() {
+    bash "$SCRIPT_DIR/deb-packages/install.sh" --update
+}
+
+# Every step runs even if another one fails
 update_all_packages() {
+    local failed=()
+
     print_header "Updating All Ubuntu Packages"
-    update_apt_packages
-    update_snap_packages
-    update_flatpak_packages
+    update_apt_packages || failed+=("apt")
+    update_deb_packages || failed+=(".deb")
+    update_snap_packages || failed+=("snap")
+    update_flatpak_packages || failed+=("flatpak")
+
+    if [ "${#failed[@]}" -gt 0 ]; then
+        print_error "Updates that failed or are incomplete: ${failed[*]} (see above)"
+        exit 1
+    fi
     print_success "All Ubuntu packages updated successfully!"
 }
 
@@ -115,7 +125,7 @@ show_help() {
     echo -e "${TEXT}Options:${BASE}"
     echo -e "  ${GREEN}--all${BASE}          Install all Ubuntu modules in predefined order without prompts"
     echo -e "  ${GREEN}--backup${BASE}       Only ensure the backup and .config directories exist"
-    echo -e "  ${GREEN}--update${BASE}       Update apt, snap, and flatpak packages"
+    echo -e "  ${GREEN}--update${BASE}       Update apt, .deb, flatpak, and remaining snap packages"
     echo -e "  ${GREEN}--help${BASE}         Show this help message"
     echo
     echo -e "${TEXT}Installation Order (--all):${BASE}"
@@ -123,17 +133,20 @@ show_help() {
     echo -e "  ${BLUE}2.${BASE}  certs"
     echo -e "  ${BLUE}3.${BASE}  zsh"
     echo -e "  ${BLUE}4.${BASE}  hyfetch"
-    echo -e "  ${BLUE}5.${BASE}  snap-config"
-    echo -e "  ${BLUE}6.${BASE}  flatpak-config"
-    echo -e "  ${BLUE}7.${BASE}  vim"
-    echo -e "  ${BLUE}8.${BASE}  kitty"
-    echo -e "  ${BLUE}9.${BASE}  kubectl"
-    echo -e "  ${BLUE}10.${BASE} github-cli"
-    echo -e "  ${BLUE}11.${BASE} slack"
-    echo -e "  ${BLUE}12.${BASE} docker"
-    echo -e "  ${BLUE}13.${BASE} nvm"
-    echo -e "  ${BLUE}14.${BASE} gitlab-cli"
-    echo -e "  ${BLUE}15.${BASE} infra-tools-kit"
+    echo -e "  ${BLUE}5.${BASE}  vendor-apt"
+    echo -e "  ${BLUE}6.${BASE}  deb-packages"
+    echo -e "  ${BLUE}7.${BASE}  flatpak-config"
+    echo -e "  ${BLUE}8.${BASE}  vim"
+    echo -e "  ${BLUE}9.${BASE}  kitty"
+    echo -e "  ${BLUE}10.${BASE} kubectl"
+    echo -e "  ${BLUE}11.${BASE} github-cli"
+    echo -e "  ${BLUE}12.${BASE} slack"
+    echo -e "  ${BLUE}13.${BASE} docker"
+    echo -e "  ${BLUE}14.${BASE} nvm"
+    echo -e "  ${BLUE}15.${BASE} gitlab-cli"
+    echo -e "  ${BLUE}16.${BASE} jetbrains-toolbox"
+    echo -e "  ${BLUE}17.${BASE} claude-code"
+    echo -e "  ${BLUE}18.${BASE} infra-tools-kit"
     exit 0
 }
 
@@ -156,6 +169,17 @@ handle_config_directory() {
     fi
 }
 
+# A failing module does not stop the others: they are listed at the end
+FAILED_MODULES=()
+
+report_failed_modules() {
+    if [ "${#FAILED_MODULES[@]}" -gt 0 ]; then
+        print_error "These modules failed: ${FAILED_MODULES[*]}"
+        print_error "Check the messages above, then run them again"
+        exit 1
+    fi
+}
+
 install_module() {
     local module_dir=$1
     local module_name
@@ -164,11 +188,12 @@ install_module() {
     print_info "Installing $module_name configuration..."
 
     if [ -f "$SCRIPT_DIR/$module_dir/install.sh" ]; then
-        (
-            cd "$SCRIPT_DIR/$module_dir"
-            bash ./install.sh
-        )
-        print_success "$module_name installed successfully"
+        if (cd "$SCRIPT_DIR/$module_dir" && bash ./install.sh); then
+            print_success "$module_name installed successfully"
+        else
+            print_error "$module_name installation failed"
+            FAILED_MODULES+=("$module_name")
+        fi
     else
         print_warning "No install.sh found in $module_name"
     fi
@@ -182,7 +207,8 @@ install_all_modules() {
         "certs"
         "zsh"
         "hyfetch"
-        "snap-config"
+        "vendor-apt"
+        "deb-packages"
         "flatpak-config"
         "vim"
         "kitty"
@@ -192,6 +218,8 @@ install_all_modules() {
         "docker"
         "nvm"
         "gitlab-cli"
+        "jetbrains-toolbox"
+        "claude-code"
         "infra-tools-kit"
     )
 
@@ -202,6 +230,7 @@ install_all_modules() {
             print_warning "Module $module not found, skipping..."
         fi
     done
+    report_failed_modules
 }
 
 select_modules() {
@@ -243,6 +272,7 @@ select_modules() {
     for module in "${selected[@]}"; do
         install_module "$module"
     done
+    report_failed_modules
 }
 
 show_menu() {
@@ -274,15 +304,6 @@ check_and_install_tools() {
         if ! command_exists "$package"; then
             print_warning "$package not found"
             install_apt "$package"
-        else
-            print_success "$package is installed"
-        fi
-    done
-
-    for package in "${REQUIRED_SNAP_PACKAGES[@]}"; do
-        if ! snap list "$package" >/dev/null 2>&1; then
-            print_warning "$package not found"
-            install_snap "$package"
         else
             print_success "$package is installed"
         fi

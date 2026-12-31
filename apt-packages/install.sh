@@ -8,6 +8,9 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 BACKUP_DIR="$SCRIPT_DIR/../backup"
 MODULE_NAME="apt-packages"
 
+# shellcheck source=../scripts/package-lib.sh
+. "$SCRIPT_DIR/../scripts/package-lib.sh"
+
 # Catppuccin Mocha color scheme
 # Base colors
 BASE="\033[0m"
@@ -66,6 +69,8 @@ APT_PACKAGES=(
     "wireguard"              # WireGuard VPN
     "net-tools"              # Network utilities (netstat, ifconfig, etc.)
     "git-flow"               # Git workflow extension for branching model
+    "htop"                   # Process viewer
+    "btop"                   # Resource monitor
 )
 
 # Function to check if a package is installed
@@ -137,6 +142,8 @@ if [ -f "$SCRIPT_DIR/wireguard-setup.sh" ]; then
 else
     print_error "wireguard-setup.sh not found in $SCRIPT_DIR"
 fi
+
+print_snap_cleanup htop
 
 # Display next steps
 print_header "Next Steps"

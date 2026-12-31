@@ -1,11 +1,11 @@
 # PowerShell
 
-This module manages the installation of PowerShell on Ubuntu 24 LTS using snap.
+This module manages the installation of PowerShell on Ubuntu from the Microsoft APT repository.
 
 ## Features
 
-- Installation of PowerShell using snap (simpler and more reliable)
-- Automatic snap package installation
+- Installation of PowerShell from Microsoft's signed APT repository
+- Updates through `apt upgrade`
 - Comprehensive installation verification
 - Post-installation guidance
 - Optional Exchange Online PowerShell module installation
@@ -20,26 +20,21 @@ sudo ./install.sh
 ```
 
 The installation process includes:
-1. Checking for snap availability
-2. Installing PowerShell using snap
+1. Adding the Microsoft APT repository if it is not configured
+2. Installing PowerShell with APT. A copy installed through snap does not count
 3. Verifying installation
 4. Optionally installing Exchange Online PowerShell module
 
 ## Prerequisites
 
 The installation requires:
-- `snapd` - Snap package manager (usually pre-installed on Ubuntu)
+- An amd64 machine
 - `sudo` privileges
-
-If snap is not available, install it with:
-```bash
-sudo apt-get install -y snapd
-```
 
 ## Components Installed
 
 ### Core Components
-- **powershell** - PowerShell Core (pwsh) installed via snap
+- **powershell** - PowerShell Core (pwsh) installed via APT
 - **ExchangeOnlineManagement** - Exchange Online PowerShell module (optional, installed during setup if selected)
 - **MicrosoftTeams** - Microsoft Teams PowerShell module (optional, installed during setup if selected)
 
@@ -179,7 +174,7 @@ The test script verifies:
 - PowerShell command availability
 - PowerShell version
 - PowerShell execution
-- Snap installation verification
+- APT installation verification
 - Exchange Online PowerShell module (if installed)
 - Microsoft Teams PowerShell module (if installed)
 
@@ -202,19 +197,15 @@ The test script verifies:
 
 If `pwsh` command is not found after installation:
 
-1. Verify snap installation: `snap list powershell`
+1. Verify the package: `dpkg -l powershell`
 2. Check PATH: `which pwsh`
 3. Reload shell: `source ~/.bashrc` or `source ~/.zshrc`
-4. Verify snap is working: `snap version`
 
-### Snap installation errors
+### APT installation errors
 
-If you encounter snap installation errors:
-
-1. Verify snap is installed: `which snap`
-2. Check snap service: `sudo systemctl status snapd`
-3. Install snapd if missing: `sudo apt-get install -y snapd`
-4. Re-run the installation script
+1. Check that the repository is configured: `apt-cache policy powershell`
+2. Check that Microsoft supports your Ubuntu release: https://packages.microsoft.com/ubuntu/
+3. Re-run the installation script
 
 ### Permission errors
 
@@ -228,6 +219,6 @@ If you encounter permission errors:
 
 - [PowerShell Documentation](https://docs.microsoft.com/powershell/)
 - [PowerShell GitHub](https://github.com/PowerShell/PowerShell)
-- [PowerShell Snap Package](https://snapcraft.io/powershell)
+- [Install PowerShell on Ubuntu](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu)
 - [Exchange Online PowerShell Module](https://learn.microsoft.com/en-us/powershell/exchange/exchange-online-powershell-v2?view=exchange-ps)
 

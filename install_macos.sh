@@ -30,7 +30,10 @@ declare -a MACOS_MODULE_ORDER=(
 
 declare -a MACOS_SKIP_MODULES=(
     "apt-packages"
-    "snap-config"
+    "vendor-apt"
+    "deb-packages"
+    "jetbrains-toolbox"
+    "claude-code"
     "flatpak-config"
     "appimaged"
     "docker"

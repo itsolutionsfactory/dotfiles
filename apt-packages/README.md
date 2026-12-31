@@ -19,6 +19,10 @@ This module manages the installation of essential system packages via APT on Ubu
 ### Development Tools
 - **git-flow** - Git workflow extension for implementing the Git Flow branching model
 
+### System Monitoring
+- **htop** - Process viewer
+- **btop** - Resource monitor
+
 ## Installation
 
 To install all packages:
@@ -31,7 +35,7 @@ The installation process includes:
 1. Updating package list
 2. Installing WireGuard VPN package
 3. Installing net-tools package
-4. Installing git-flow package
+4. Installing git-flow, htop and btop packages
 5. Verifying installations
 6. Displaying package information
 
