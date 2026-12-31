@@ -4,7 +4,7 @@ This module manages the installation and configuration of the GitLab CLI tool (`
 
 ## Features
 
-- Automatic installation of GitLab CLI (glab) via snap
+- Automatic installation of GitLab CLI (glab) from GitLab's latest `.deb` (Homebrew on MacOS)
 - Configuration management for GitLab CLI
 - Authentication setup guidance
 - Integration with GitLab.com and self-hosted GitLab instances
@@ -18,10 +18,14 @@ sudo ./install.sh
 ```
 
 The installation process includes:
-1. Installing GitLab CLI (glab) via snap if not present
+1. Installing or upgrading GitLab CLI (glab) from GitLab's latest `.deb`. A copy installed through snap does not count
 2. Creating backup of existing configuration
 3. Installing configuration files
 4. Setting up proper directory structure
+
+`./install.sh --update` at the root of the repository upgrades `glab` later on.
+
+If you used the snap, sign in again with `glab auth login`: the snap kept its own configuration in `~/snap/glab`.
 
 ## Configuration
 

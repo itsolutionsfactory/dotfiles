@@ -7,6 +7,12 @@ set -e
 MODULE_NAME="flatpak-config"
 TEAMS_APP_ID="com.github.IsmaelMartinez.teams_for_linux"
 FLATHUB_REMOTE_NAME="flathub"
+FLATPAK_APPS=(
+    "$TEAMS_APP_ID"
+    "com.getpostman.Postman"
+    "org.onlyoffice.desktopeditors"
+    "net.xmind.XMind"
+)
 
 # Catppuccin Mocha color scheme
 # Base colors
@@ -78,15 +84,13 @@ test_flathub_remote() {
     return 1
 }
 
-test_teams_installation() {
-    print_status "Testing Teams for Linux Flatpak installation"
-
-    if flatpak info --system "$TEAMS_APP_ID" >/dev/null 2>&1; then
-        print_success "Teams for Linux Flatpak is installed"
+test_flatpak_app() {
+    if flatpak info --system "$1" >/dev/null 2>&1; then
+        print_success "$1 is installed"
         return 0
     fi
 
-    print_error "Teams for Linux Flatpak is not installed"
+    print_error "$1 is not installed"
     return 1
 }
 
@@ -100,7 +104,15 @@ fi
 
 test_dependency "flatpak"
 test_flathub_remote
-test_teams_installation
+
+TEST_FAILURES=0
+for app in "${FLATPAK_APPS[@]}"; do
+    test_flatpak_app "$app" || TEST_FAILURES=$((TEST_FAILURES + 1))
+done
+if [ "$TEST_FAILURES" -gt 0 ]; then
+    print_error "$TEST_FAILURES application(s) missing"
+    exit 1
+fi
 
 print_success "Testing completed!"
 print_warning "Please verify the following manually:"

@@ -63,8 +63,19 @@ command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# Check if glab is already installed
-if command_exists glab; then
+# Check if glab is already installed. On Linux, a snap copy does not count, and
+# a Debian package goes through install_latest_deb, which upgrades it if needed.
+glab_installed() {
+    local path
+    path="$(command -v glab)" || return 1
+    [ "$OS_TYPE" != "Darwin" ] || return 0
+
+    case "$path" in
+        /snap/*|/usr/bin/glab|/bin/glab) return 1 ;;
+    esac
+}
+
+if glab_installed; then
     print_success "GitLab CLI (glab) is already installed"
     glab version
 else
@@ -76,12 +87,17 @@ else
         fi
         brew install glab
     else
-        print_status "Installing GitLab CLI (glab) via snap..."
-
-        if ! sudo snap install glab; then
-            print_error "Failed to install GitLab CLI via snap"
+        # Ubuntu's own glab package is far behind, so use GitLab's .deb
+        # shellcheck source=../scripts/package-lib.sh
+        . "$SCRIPT_DIR/../scripts/package-lib.sh"
+        require_amd64
+        ensure_package_tools
+        if ! install_latest_deb glab; then
+            print_error "Failed to install GitLab CLI"
             exit 1
         fi
+        hash -r
+        print_snap_cleanup glab
     fi
 
     # Verify installation

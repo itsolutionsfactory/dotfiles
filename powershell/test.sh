@@ -93,24 +93,16 @@ test_powershell_execution() {
     fi
 }
 
-test_snap_installation() {
-    print_status "Testing snap installation..."
-    
-    if command -v snap >/dev/null 2>&1; then
-        if snap list powershell >/dev/null 2>&1; then
-            local snap_version
-            snap_version=$(snap list powershell | grep powershell | awk '{print $3}' || echo "unknown")
-            print_success "PowerShell is installed via snap"
-            print_status "Snap version: $snap_version"
-            return 0
-        else
-            print_warning "PowerShell snap package not found in snap list"
-            return 0
-        fi
-    else
-        print_warning "snap is not available (PowerShell may be installed via other method)"
+test_apt_installation() {
+    print_status "Testing APT installation..."
+
+    if [ "$(dpkg-query -W -f='${db:Status-Status}' powershell 2>/dev/null)" = "installed" ]; then
+        print_success "PowerShell is installed via APT"
         return 0
     fi
+
+    print_error "PowerShell is not installed via APT"
+    return 1
 }
 
 test_exchange_online_module() {
@@ -170,8 +162,8 @@ test_powershell_version
 # Test PowerShell execution
 test_powershell_execution
 
-# Test snap installation
-test_snap_installation
+# Test APT installation
+test_apt_installation
 
 # Test Exchange Online module (optional)
 test_exchange_online_module

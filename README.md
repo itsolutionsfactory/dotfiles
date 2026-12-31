@@ -153,7 +153,7 @@ On MacOS, package installation is handled by Homebrew through `Brewfile`. Linux-
 
 ### Update System Packages
 
-To update all apt, snap, and flatpak packages:
+To update all apt, `.deb`, and flatpak packages, and any snap still on the machine:
 
 ```bash
 ./install.sh --update
@@ -164,7 +164,8 @@ This will:
 - Upgrade all installed APT packages
 - Perform a full system upgrade
 - Clean up unused packages
-- Refresh all snap packages
+- Upgrade Zoom, Bruno, the GLPI agent and `glab` from their latest `.deb`
+- Refresh the snaps that are still installed (the modules no longer install any)
 - Update all system Flatpak packages
 
 ### Automatic Installation
@@ -180,16 +181,19 @@ On Ubuntu, this will install all modules in the following predefined order:
 2. **certs** - SSL/TLS certificates
 3. **zsh** - Enhanced shell configuration
 4. **hyfetch** - System information display
-5. **snap-config** - Snap package management
-6. **flatpak-config** - Flatpak package management and Teams for Linux
-7. **vim** - Neovim text editor
-8. **kitty** - Terminal emulator
-9. **kubectl** - Kubernetes CLI tools
-10. **github-cli** - GitHub command-line interface
-11. **slack** - Slack desktop application
-12. **docker** - Docker configuration
-13. **nvm** - Node Version Manager
-14. **gitlab-cli** - GitLab command-line interface
+5. **vendor-apt** - Brave, Signal, Spotify, Freelens, Claude Desktop and Teleport
+6. **deb-packages** - Zoom, Bruno and the GLPI agent
+7. **flatpak-config** - Flatpak package management, Teams, Postman, OnlyOffice and XMind
+8. **vim** - Neovim text editor
+9. **kitty** - Terminal emulator
+10. **kubectl** - Kubernetes CLI tools
+11. **github-cli** - GitHub command-line interface
+12. **slack** - Slack desktop application
+13. **docker** - Docker configuration
+14. **nvm** - Node Version Manager
+15. **gitlab-cli** - GitLab command-line interface
+16. **jetbrains-toolbox** - JetBrains Toolbox, for IntelliJ IDEA and DataGrip
+17. **claude-code** - Claude Code
 
 On MacOS, this will install Homebrew packages from `Brewfile` and then install these shared modules:
 1. **zsh** - Enhanced shell configuration
@@ -202,7 +206,7 @@ On MacOS, this will install Homebrew packages from `Brewfile` and then install t
 8. **gitlab-cli** - GitLab command-line interface
 9. **nvm** - Node Version Manager
 
-The MacOS installer intentionally skips Linux-specific modules: `apt-packages`, `snap-config`, `flatpak-config`, `appimaged`, `docker`, `slack`, and `powershell`.
+The MacOS installer intentionally skips Linux-specific modules: `apt-packages`, `vendor-apt`, `deb-packages`, `jetbrains-toolbox`, `claude-code`, `flatpak-config`, `appimaged`, `docker`, `slack`, and `powershell`.
 
 For MacOS, `Brewfile` installs command-line tools such as WireGuard tools (`wg` and `wg-quick`) and app casks such as Docker Desktop, Slack, Microsoft Teams, Kitty, and PowerShell. Those casks only install the applications; they do not run the Linux module configuration scripts. Add a dedicated MacOS module later if an app needs Mac-specific configuration beyond installation.
 
@@ -261,9 +265,12 @@ This project includes the following configuration modules:
 - **Kitty** - Modern terminal emulator configuration
 - **Certificates** - SSL/TLS certificate management
 - **HyFetch** - System information display
-- **Snap** - Snap package configuration and management
-- **Flatpak** - Flatpak package management and Teams for Linux
-- **APT Packages** - System package management with WireGuard VPN
+- **Vendor APT** - Brave, Signal, Spotify, Freelens, Claude Desktop and Teleport
+- **.deb Packages** - Zoom, Bruno and the GLPI agent
+- **Flatpak** - Flatpak package management, Teams, Postman, OnlyOffice and XMind
+- **APT Packages** - System package management with WireGuard VPN, htop and btop
+- **JetBrains Toolbox** - Installs IntelliJ IDEA and DataGrip
+- **Claude Code** - Anthropic's coding agent for the terminal
 - **Slack** - Slack desktop application
 - **Docker** - Docker Engine and Docker Compose installation
 - **NVM** - Node Version Manager for Node.js
@@ -532,82 +539,30 @@ After installation:
 2. Open a new terminal to see the system information display
 3. Make sure your terminal is using Hack Nerd Font for proper icon display
 
-### Snap Configuration
+### Vendor APT Packages
 
-The Snap configuration provides a streamlined package management solution with the following features:
+The `vendor-apt` module installs desktop apps from their vendors' own signed APT repositories: Brave, Signal, Spotify, Freelens, Claude Desktop and Teleport Connect (which includes `tsh`). The Teleport version is pinned to match the server. See [vendor-apt/README.md](vendor-apt/README.md).
 
-#### Core Features
-- Automatic snapd installation and configuration
-- Installation of essential applications
-- Installation of productivity tools
-- Installation of development tools
-- Installation of system utilities
-- GLPI agent configuration
-- Brave browser profile setup
+### .deb Packages
 
-#### Components
-- **Communication Tools**:
-  - Signal
-  - Zoom
+The `deb-packages` module installs the latest official `.deb` of apps that have no usable APT repository: Zoom, Bruno and the GLPI agent, which it also points to the ITSF server. `./install.sh --update` keeps them current, along with `glab`. See [deb-packages/README.md](deb-packages/README.md).
 
-- **Productivity**:
-  - OnlyOffice Desktop Editors
-  - ImageMagick
-  - XMind (Mind Mapping Tool)
+### JetBrains Toolbox
 
-- **Development Tools**:
-  - Freelens (Kubernetes IDE)
-  - IntelliJ IDEA Ultimate
-  - DataGrip
-  - Bruno (API Testing Tool)
-  - Postman (API Development Platform)
+The `jetbrains-toolbox` module installs Toolbox for the current user. IntelliJ IDEA and DataGrip are then installed from its window. See [jetbrains-toolbox/README.md](jetbrains-toolbox/README.md).
 
-- **Entertainment**:
-  - Spotify
+### Claude Code
 
-- **System Utilities**:
-  - htop
-
-- **IT Management**:
-  - GLPI
-
-#### Key Features
-- **Package Management**:
-  - Automatic installation of snapd
-  - Bulk package installation
-  - Classic confinement support for development tools
-  - Update management
-
-- **System Integration**:
-  - GLPI agent configuration with server URL
-  - Brave browser profile management
-  - Automatic updates
-  - Security updates
-
-#### Installation
-To install the Snap configuration:
-
-```bash
-cd snap-config
-sudo ./install.sh
-```
-
-After installation:
-1. Verify installed packages with `snap list`
-2. Check GLPI agent configuration
-3. Configure Brave profiles as needed
-4. Set up development tools
-
-Note: This module requires root privileges to run and is not supported in Docker environments.
+The `claude-code` module installs Claude Code with Anthropic's native installer. It updates itself. See [claude-code/README.md](claude-code/README.md).
 
 ### Flatpak Configuration
 
-The Flatpak configuration installs Flatpak, configures Flathub, and installs Teams for Linux.
+The Flatpak configuration installs Flatpak, configures Flathub, and installs Teams for Linux, Postman, OnlyOffice and XMind.
 
 #### Core Features
 - Automatic Flatpak installation through APT
 - System Flathub remote configuration
-- Teams for Linux system installation from Flathub
+- Teams for Linux, Postman, OnlyOffice and XMind system installation from Flathub
 
 #### Components
 - **Communication Tools**:

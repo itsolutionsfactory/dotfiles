@@ -65,9 +65,10 @@ fi
 # Create backup directory if it doesn't exist
 mkdir -p "$BACKUP_DIR"
 
-# Install HyFetch if not already installed
-if ! command -v hyfetch &> /dev/null; then
-    print_status "Installing hyfetch..."
+# Install HyFetch and its Neowofetch backend if not already installed.
+# On MacOS, the hyfetch formula provides both.
+if ! command -v hyfetch &> /dev/null || { [ "$OS_TYPE" != "Darwin" ] && ! command -v neowofetch &> /dev/null; }; then
+    print_status "Installing hyfetch and neowofetch..."
     if [ "$OS_TYPE" = "Darwin" ]; then
         if ! command -v brew >/dev/null 2>&1; then
             print_error "Homebrew is required to install hyfetch on MacOS"
@@ -76,7 +77,7 @@ if ! command -v hyfetch &> /dev/null; then
         brew install hyfetch
     else
         sudo apt-get update
-        sudo apt-get install -y hyfetch
+        sudo apt-get install -y hyfetch neowofetch
     fi
     print_success "hyfetch installed successfully"
 else
