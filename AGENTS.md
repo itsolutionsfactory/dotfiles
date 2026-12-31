@@ -53,7 +53,7 @@ docker-compose up --build
 
 **Testing layers.**
 - `test-all.sh` — runs each module's `test.sh` for real. Used inside Docker (`entrypoint.sh`).
-- `test-macos.sh` — the CI workflow (`.github/workflows/macos-validation.yml`, runs on `macos-14`). Validates syntax/layout/Brewfile, dry-runs stow into a temp `$HOME`, then runs each module's `test.sh` in **portable mode**.
+- `test-macos.sh` — the CI workflow (`.github/workflows/macos-validation.yml`, runs on `macos-15`). Validates syntax/layout/Brewfile, dry-runs stow into a temp `$HOME`, then runs each module's `test.sh` in **portable mode**.
 - **Portable test mode**: when `DOTFILES_TEST_MODE=1`, a module's `test.sh` sources `scripts/test-lib.sh` and only checks symlink integrity, then exits. `test-lib.sh` exists because macOS/BSD `readlink` has no `-f`; use `test_stow_link_portable` there, not `readlink -f`.
 
 **Backups.** Module installers back up any pre-existing real config to `backup/` (timestamped tar or dir) before stowing, but **detect and just delete an existing repo-managed symlink** instead of backing it up (see `kubectl/install.sh` `backup_config`). `backup/` is created at install time and is not committed.

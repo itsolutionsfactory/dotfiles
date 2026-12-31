@@ -9,7 +9,7 @@ on:
 jobs:
   macos:
     name: Validate MacOS support
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
@@ -26,6 +26,7 @@ jobs:
           bash -n kubectl/install.sh github-cli/install.sh gitlab-cli/install.sh nvm/install.sh
           bash -n certs/install.sh certs/test.sh
           bash -n claude-code/install.sh claude-code/test.sh
+          bash -n herdr/install.sh herdr/test.sh
 
       - name: Validate Brewfile
         run: |
