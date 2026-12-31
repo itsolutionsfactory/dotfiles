@@ -27,6 +27,7 @@ declare -a MACOS_MODULE_ORDER=(
     "gitlab-cli"
     "nvm"
     "claude-code"
+    "herdr"
     "defguard"
 )
 

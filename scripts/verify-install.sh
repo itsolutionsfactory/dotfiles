@@ -188,7 +188,7 @@ check_cmd hyfetch
 check_stow "$HOME/.config/hyfetch.json" "Configuration hyfetch.json"
 check_stow "$HOME/.config/neowofetch/config.conf" "Configuration neowofetch"
 
-# --- 6. vendor-apt / deb-packages / jetbrains-toolbox / claude-code --------
+# --- 6. vendor-apt / deb-packages / jetbrains-toolbox / claude-code / herdr
 
 header "Modules vendor-apt et deb-packages"
 for p in brave-browser signal-desktop spotify-client freelens claude-desktop teleport-connect zoom bruno glpi-agent; do
@@ -198,9 +198,10 @@ check_cmd tsh "Teleport (tsh)"
 check_file /etc/glpi-agent/conf.d/dotfiles.cfg "Configuration serveur GLPI"
 check_service glpi-agent "service glpi-agent"
 
-header "Modules jetbrains-toolbox et claude-code"
+header "Modules jetbrains-toolbox, claude-code et herdr"
 check_file "$HOME/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox" "JetBrains Toolbox"
 check_cmd claude "Claude Code"
+check_cmd herdr
 
 # --- 7. flatpak-config -----------------------------------------------------
 

@@ -193,8 +193,9 @@ On Ubuntu, this will install all modules in the following predefined order:
 15. **gitlab-cli** - GitLab command-line interface
 16. **jetbrains-toolbox** - JetBrains Toolbox, for IntelliJ IDEA and DataGrip
 17. **claude-code** - Claude Code
-18. **infra-tools-kit** - Infra team diagnostic commands (`diag-network-report`, `diag-log-report`, `update-dotfiles`)
-19. **defguard** - Defguard VPN desktop client; asks for a reboot at the end when the `defguard` group is not active yet (no prompt during `--all`)
+18. **herdr** - Terminal workspace manager for AI coding agents
+19. **infra-tools-kit** - Infra team diagnostic commands (`diag-network-report`, `diag-log-report`, `update-dotfiles`)
+20. **defguard** - Defguard VPN desktop client; asks for a reboot at the end when the `defguard` group is not active yet (no prompt during `--all`)
 
 On MacOS, this will install Homebrew packages from `Brewfile` and then install these shared modules:
 1. **zsh** - Enhanced shell configuration
@@ -207,7 +208,8 @@ On MacOS, this will install Homebrew packages from `Brewfile` and then install t
 8. **gitlab-cli** - GitLab command-line interface
 9. **nvm** - Node Version Manager
 10. **claude-code** - Claude Code
-11. **defguard** - Defguard VPN desktop client (notarized DMG from GitHub, left alone when installed from the App Store)
+11. **herdr** - Terminal workspace manager for AI coding agents
+12. **defguard** - Defguard VPN desktop client (notarized DMG from GitHub, left alone when installed from the App Store)
 
 The MacOS installer intentionally skips Linux-specific modules: `apt-packages`, `vendor-apt`, `deb-packages`, `jetbrains-toolbox`, `flatpak-config`, `appimaged`, `docker`, `slack`, and `powershell`.
 
@@ -562,6 +564,10 @@ The `jetbrains-toolbox` module installs Toolbox for the current user. IntelliJ I
 ### Claude Code
 
 The `claude-code` module installs Claude Code with Anthropic's native installer, on Ubuntu and MacOS. It updates itself. See [claude-code/README.md](claude-code/README.md).
+
+### herdr
+
+The `herdr` module installs herdr, a terminal workspace manager for AI coding agents, on Ubuntu and MacOS. Update it with `herdr update`. See [herdr/README.md](herdr/README.md).
 
 ### Flatpak Configuration
 

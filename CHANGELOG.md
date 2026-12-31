@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `vendor-apt` module: Brave, Signal, Spotify, Freelens, Claude Desktop and Teleport Connect (`tsh`) from their vendors' APT repositories
 - `deb-packages` module: Zoom, Bruno and the GLPI agent from their latest `.deb`
-- `jetbrains-toolbox` and `claude-code` modules
+- `jetbrains-toolbox`, `claude-code` and `herdr` modules
 - htop and btop in `apt-packages`; Postman, OnlyOffice and XMind in `flatpak-config`
 - **`fix-vpn` command** (`infra-tools-kit/fix-vpn.sh`): makes the `itsf` WireGuard connection always
   on for a laptop that needs the VPN while at the office, where the dispatcher skips it on

@@ -146,8 +146,9 @@ show_help() {
     echo -e "  ${BLUE}15.${BASE} gitlab-cli"
     echo -e "  ${BLUE}16.${BASE} jetbrains-toolbox"
     echo -e "  ${BLUE}17.${BASE} claude-code"
-    echo -e "  ${BLUE}18.${BASE} infra-tools-kit"
-    echo -e "  ${BLUE}19.${BASE} defguard"
+    echo -e "  ${BLUE}18.${BASE} herdr"
+    echo -e "  ${BLUE}19.${BASE} infra-tools-kit"
+    echo -e "  ${BLUE}20.${BASE} defguard"
     exit 0
 }
 
@@ -221,6 +222,7 @@ install_all_modules() {
         "gitlab-cli"
         "jetbrains-toolbox"
         "claude-code"
+        "herdr"
         "infra-tools-kit"
         "defguard"
     )
