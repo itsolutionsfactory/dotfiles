@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `vendor-apt` module: Brave, Signal, Spotify, Freelens, Claude Desktop and Teleport Connect (`tsh`) from their vendors' APT repositories
+- `deb-packages` module: Zoom, Bruno and the GLPI agent from their latest `.deb`
+- `jetbrains-toolbox`, `claude-code` and `herdr` modules
+- htop and btop in `apt-packages`; Postman, OnlyOffice and XMind in `flatpak-config`
 - **`fix-vpn` command** (`infra-tools-kit/fix-vpn.sh`): makes the `itsf` WireGuard connection always
   on for a laptop that needs the VPN while at the office, where the dispatcher skips it on
   `ITSF-Wifi` but some MT services only accept the VPN exit IP. Removes the dispatcher, adds
@@ -32,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Skipped in Docker.
 
 ### Changed
+- `gitlab-cli` installs GitLab's `.deb` and `powershell` uses the Microsoft APT repository, instead of snap
+- `hyfetch` installs `neowofetch` explicitly
+- The MacOS validation workflow runs on `macos-15`: GitHub no longer supports `macos-14`
+- `./install.sh --update` also upgrades the packages installed from `.deb` files
+- On Ubuntu, a failing module or update step no longer stops the others: failures are listed at the end, with exit code 1
 - **Ubuntu 26.04 compatibility report and verification script** moved out of the repository root:
   `tmp-UBUNTU-26.04-COMPATIBILITY.md` is now `docs/ubuntu-26.04-compatibility.md` and
   `tmp-verify-install.sh` is now `scripts/verify-install.sh` (run it from the repository root:
@@ -43,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `infra-tools-kit` added to the Ubuntu `--all` order; the three manual modules (`appimaged`,
   `powershell`, `linux-config`) listed; the kubectl section says the shipped kubeconfig only
   covers the two K8sv3 clusters.
+
+### Removed
+- **Snap Configuration Module**: replaced by the modules above. Existing snaps are left installed; the modules print the commands to remove them
 
 ### Fixed
 - **WireGuard dispatcher** : the `down` branch of `20-itsf-vpn` now only reacts to the WiFi

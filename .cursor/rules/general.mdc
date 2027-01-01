@@ -11,7 +11,7 @@ Create a project to setup a laptop on Ubuntu 24 LTS.
 
 For the project to work, the target is to use : 
 - stow to create links to have the configuration at the right location
-- apt or snap to manage all packages
+- apt, vendor apt repositories, `.deb` files or flatpak to manage all packages. Do not use snap
 
 # Structure
 
@@ -223,13 +223,9 @@ The file must be located at the root of the project
       "stow"
       "git"
   )
-  
-  declare -a REQUIRED_SNAP_PACKAGES=(
-      # Add snap packages here as needed
-  )
   ```
 - Automatically checks and installs missing dependencies
-- Supports both apt and snap package managers
+- Vendor repositories and `.deb` downloads use the helpers in `scripts/package-lib.sh`
 
 ### Command Line Parameters
 - `--all`: Install all modules without prompts
@@ -773,7 +769,7 @@ module_name/
 
 ## Module Dependencies
 - List all dependencies in the module's install.sh
-- Check for both apt and snap package requirements
+- Check for apt and flatpak package requirements
 - Verify plugin/theme/addon dependencies
 - Document version requirements if specific versions are needed
 
@@ -1331,7 +1327,7 @@ validate_module() {
 declare -a MODULE_DEPENDENCIES=(
     "apt:package1"
     "apt:package2"
-    "snap:package3"
+    "flatpak:package3"
     "module:other_module"
 )
 ```
@@ -1360,8 +1356,8 @@ resolve_dependencies() {
                     resolved_deps+=("$dep")
                 fi
                 ;;
-            "snap")
-                if ! check_snap_package "$name"; then
+            "flatpak")
+                if ! check_flatpak_package "$name"; then
                     unresolved_deps+=("$dep")
                 else
                     resolved_deps+=("$dep")

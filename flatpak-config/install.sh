@@ -6,7 +6,20 @@ set -e
 # Script directory and module info
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 MODULE_NAME="flatpak-config"
+
+# shellcheck source=../scripts/package-lib.sh
+. "$SCRIPT_DIR/../scripts/package-lib.sh"
+
 TEAMS_APP_ID="com.github.IsmaelMartinez.teams_for_linux"
+
+# Flathub applications to install
+FLATPAK_APPS=(
+    "$TEAMS_APP_ID"                     # Teams for Linux
+    "com.getpostman.Postman"            # Postman - API Development Platform
+    "org.onlyoffice.desktopeditors"     # OnlyOffice
+    "net.xmind.XMind"                   # XMind - Mind Mapping Tool
+)
+FAILED=()
 FLATHUB_REMOTE_URL="https://flathub.org/repo/flathub.flatpakrepo"
 
 # Catppuccin Mocha color scheme
@@ -63,7 +76,7 @@ flatpak_remote_exists() {
 }
 
 flatpak_app_installed() {
-    flatpak info --system "$TEAMS_APP_ID" >/dev/null 2>&1
+    flatpak info --system "$1" >/dev/null 2>&1
 }
 
 install_flatpak() {
@@ -89,15 +102,19 @@ configure_flathub() {
     print_success "System Flathub remote configured successfully"
 }
 
-install_teams() {
-    if flatpak_app_installed; then
-        print_success "Teams for Linux Flatpak is already installed"
-        return 0
-    fi
+install_flatpak_apps() {
+    local app
 
-    print_status "Installing Teams for Linux via Flatpak..."
-    sudo flatpak install --system -y flathub "$TEAMS_APP_ID"
-    print_success "Teams for Linux Flatpak installed successfully"
+    for app in "${FLATPAK_APPS[@]}"; do
+        if flatpak_app_installed "$app"; then
+            print_success "$app is already installed"
+        elif sudo flatpak install --system -y flathub "$app"; then
+            print_success "$app installed successfully"
+        else
+            print_error "Failed to install $app"
+            FAILED+=("$app")
+        fi
+    done
 }
 
 print_header "Installing $MODULE_NAME configuration"
@@ -115,10 +132,20 @@ print_status "Starting Flatpak configuration..."
 
 install_flatpak
 configure_flathub
-install_teams
+install_flatpak_apps
 
-print_success "$MODULE_NAME installation completed successfully!"
+if [ "${#FAILED[@]}" -gt 0 ]; then
+    print_error "Not installed: ${FAILED[*]}. Run this module again to retry."
+else
+    print_success "$MODULE_NAME installation completed successfully!"
+fi
 print_header "Next Steps"
 print_warning "Please complete the following manually:"
 print_warning "1. Restart your session if desktop integration is not visible yet"
 print_warning "2. Launch Teams with: flatpak run $TEAMS_APP_ID"
+
+print_snap_cleanup postman onlyoffice-desktopeditors xmind
+
+if [ "${#FAILED[@]}" -gt 0 ]; then
+    exit 1
+fi

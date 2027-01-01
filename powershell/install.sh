@@ -52,37 +52,51 @@ print_header() {
 # Print module header
 print_header "Installing $MODULE_NAME"
 
-# Check if PowerShell is already installed
+# shellcheck source=../scripts/package-lib.sh
+. "$SCRIPT_DIR/../scripts/package-lib.sh"
+
+# Check if PowerShell is already installed. A snap copy does not count.
 check_powershell_installed() {
-    if command -v pwsh >/dev/null 2>&1; then
-        return 0
-    fi
-    return 1
+    deb_installed powershell
 }
 
-# Function to check if snap is available
-check_snap_available() {
-    if command -v snap >/dev/null 2>&1; then
-        return 0
-    fi
-    return 1
-}
-
-# Function to install PowerShell using snap
+# Function to install PowerShell from the Microsoft APT repository
 install_powershell() {
-    print_status "Installing PowerShell using snap..."
-    
-    # Check if snap is available
-    if ! check_snap_available; then
-        print_error "snap is not available. Please install snapd first."
-        print_status "Install snapd with: sudo apt-get install -y snapd"
+    local version_id codename key_url fingerprint
+
+    print_status "Installing PowerShell from the Microsoft APT repository..."
+    require_amd64
+    ensure_package_tools
+
+    # shellcheck source=/dev/null
+    version_id="$(. /etc/os-release && echo "$VERSION_ID")"
+    # shellcheck source=/dev/null
+    codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+
+    # Microsoft signs its repositories for newer Ubuntu releases (25.10 and later) with a new key
+    if dpkg --compare-versions "$version_id" ge "25.10"; then
+        key_url="https://packages.microsoft.com/keys/microsoft-2025.asc"
+        fingerprint="AA86F75E427A19DD33346403EE4D7792F748182B"
+    else
+        key_url="https://packages.microsoft.com/keys/microsoft.asc"
+        fingerprint="BC528686B50D79E339D3721CEB3E94ADBE1229CF"
+    fi
+
+    add_apt_repo "microsoft-prod" \
+        "https://packages.microsoft.com/ubuntu/$version_id/prod" "$codename" "main" \
+        "$key_url" "$fingerprint"
+
+    apt_get update || print_warning "Some repositories could not be refreshed"
+    if ! apt-cache show powershell >/dev/null 2>&1; then
+        print_error "Microsoft does not publish PowerShell for Ubuntu $version_id"
+        remove_apt_repo "microsoft-prod"
         exit 1
     fi
-    
-    # Install PowerShell using snap
-    sudo snap install powershell --classic
-    
+    apt_get install -y powershell
+    hash -r
+
     print_success "PowerShell installed successfully"
+    print_snap_cleanup powershell
 }
 
 # Function to check if Exchange Online module is installed
@@ -175,7 +189,7 @@ main() {
         local version
         version=$(pwsh --version 2>/dev/null || echo "unknown")
         print_status "Installed version: $version"
-        read -p "$(echo -e "${SUBTEXT}Do you want to reinstall? [y/N]: ${BASE}")" -n 1 -r
+        read -p "$(echo -e "${SUBTEXT}Do you want to continue with its modules (and any update)? [y/N]: ${BASE}")" -n 1 -r
         echo
         if [[ ! $REPLY =~ ^[Yy]$ ]]; then
             print_status "Installation cancelled"
@@ -183,7 +197,7 @@ main() {
         fi
     fi
     
-    # Install PowerShell using snap
+    # Install PowerShell
     install_powershell
     
     # Verify installation
